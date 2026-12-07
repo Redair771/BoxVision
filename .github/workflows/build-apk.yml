@@ -22,11 +22,7 @@ jobs:
           java-version: 17
 
       - name: Set up Android SDK
-        uses: actions/setup-android@v4
-        with:
-          api-level: 36
-          build-tools: 34.0.0
-          target: android-36
+        uses: android-actions/setup-android@v4
 
       - name: Accept Android SDK licenses
         run: yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses
@@ -58,8 +54,6 @@ jobs:
 
       - name: Build debug APK
         run: ./gradlew assembleDebug --no-daemon
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
