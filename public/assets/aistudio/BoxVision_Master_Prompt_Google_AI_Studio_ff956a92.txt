@@ -1,0 +1,210 @@
+# BoxVision — Master Build Prompt for Google AI Studio
+
+> In Google AI Studio Build mode, select **Android** and use this as the primary project prompt. Provide the companion specification files as context where the interface allows it.
+
+## MASTER PROMPT
+
+Build a native Android app named **BoxVision** with Android application ID and namespace **`com.tushick.boxvision`**. BoxVision is a professional mobile creator studio that turns a photo or illustration of a boombox, cassette deck, Hi-Fi system, or speaker into a music-reactive visual composition and exported MP4 music video.
+
+This is a full product redesign. Do not reproduce the old interface layout. Design a coherent, modern, touch-first experience with special emphasis on manual hardware mapping on small phone screens and deep visualizer customization. Use Kotlin, Jetpack Compose, Material 3, a single-activity structure, ViewModels, immutable UI state, and a clear separation between UI, domain state, repositories, and engine adapters.
+
+### 1. Product goals
+
+- Make manual mapping accurate, discoverable, and comfortable on a compact phone.
+- Make the preview the center of the workflow. Keep important actions reachable by thumb.
+- Let users customize themes at both the global-project and individual mapped-region level.
+- Make audio-reactive behavior understandable and controllable rather than hiding everything behind a single intensity slider.
+- Keep project data local-first, robust, and versioned.
+- Preserve existing working capabilities when their real source code is available.
+- Never present fake functionality as working functionality.
+
+### 2. Required identity and application behavior
+
+- App name: **BoxVision**
+- `namespace`: `com.tushick.boxvision`
+- `applicationId`: `com.tushick.boxvision`
+- User-facing branding, labels, settings, export folder, notifications, and project metadata must say BoxVision.
+- Preserve existing project compatibility and provide migration rather than silently discarding older project data.
+- Request media access through Android Photo Picker and Storage Access Framework (SAF) where possible. Do not request broad storage permissions unless a real, documented platform requirement forces it.
+- Default workflow must function locally without account creation.
+
+### 3. Existing feature baseline to account for
+
+The provided product README describes these current capabilities. Treat them as the baseline to preserve when source code is supplied:
+
+- Import a device image and an audio track; the README lists MP3, WAV, M4A, FLAC, OGG, and AAC.
+- AI Auto-Map using a two-pass vision workflow with Gemini and NVIDIA NIM providers, explicit upload consent, and a local/offline CV fallback.
+- Geometry refinement using edge/circle snapping and an undoable Auto-Map replacement.
+- Eleven mapping pin types: Screen quad, Speaker circle, Wave Display quad, EQ Meter quad, L/R RMS quad, L/R Peak quad, Progress quad, Notes circle, Reel anchor, VU Meter anchor, and Power LED anchor.
+- Multiple extra pins per type, with resolution-independent normalized image coordinates.
+- Eighteen existing GLSL visualizer themes across EQ/RTA, Retro/Analog, and Scope/FX categories.
+- Artwork palette extraction, harmony colors, eyedropper, hex input, and accent locking.
+- Tune controls including intensity, decay, density, bloom, bass punch, title/artist scale, and telemetry visibility.
+- Streaming audio decode, FFT telemetry, 64 log-spaced spectrum bands, 36 wave bands, 128 scope samples, sub/bass/mid/high energy, transient detection, stereo RMS/peak, and waveform trim/loop.
+- OpenGL ES 3.0 live preview and deterministic MP4 export through EGL/MediaCodec, including codec preflight and export progress/cancellation.
+
+Do not assume a README proves that these implementations exist in the current workspace. First inspect actual files. If source is unavailable, implement honest interfaces and a visible integration status, not fake engine behavior.
+
+### 4. Primary navigation and app structure
+
+Create these major destinations:
+
+1. **Library** — recent projects, create project, import media, starter/demo project, project search, duplicate/rename/delete, project status.
+2. **Studio** — immersive preview canvas and the main project workspace.
+3. **Map** — dedicated full-screen calibration mode with a compact pin tool tray and contextual inspector.
+4. **Visuals** — theme browser, layer stack, color lab, audio-reactivity editor, motion and effect controls, preset management.
+5. **Audio** — track selection, playback, waveform, trim region, loop, metadata, and audio analysis controls.
+6. **Export** — output framing, resolution, frame rate, codec, bitrate, preflight, size estimate, and rendering progress.
+
+On a phone, do not show all destinations as a crowded permanent toolbar. Use a compact bottom navigation or editor dock with clear active state. Keep the project preview prominent. On wider devices, allow a two-pane layout only when the available width genuinely supports it.
+
+### 5. Required screen designs
+
+#### Library / Home
+
+- Strong BoxVision identity and a clear “Create Project” action.
+- Recent projects as large visual thumbnails with project name, last edited time, track presence, and mapping status.
+- Search, sorting, overflow actions, and empty state.
+- Starter project/demo mode that works offline if real demo assets are provided. Do not assume demo assets exist if they are absent.
+
+#### Studio overview
+
+- Large central preview canvas with the imported hardware image and live reactive rendering.
+- Compact top bar: back/library, project name, save/sync status, undo/redo, more.
+- Bottom editor dock: Map, Visuals, Audio, Export.
+- A compact playback strip with play/pause, elapsed/total time, and track title.
+- Contextual action sheets rather than a permanent side panel.
+
+#### Mapping workspace (highest priority)
+
+- Full-screen image canvas; image receives maximum practical screen area.
+- Tool tray with searchable/categorized pin types.
+- Pin list and pin-specific controls in a collapsible bottom sheet.
+- Large touch targets (minimum 48 dp), with visual handles larger than their saved geometry.
+- Separate Select/Move, Add Pin, and Inspect modes so gestures are not ambiguous.
+- Two-finger pan and pinch zoom; one-finger drag moves the active handle only when in Move mode.
+- Precision loupe/magnifier near the finger but never covering the active handle or essential controls.
+- Fine nudge controls, numeric coordinate/radius controls, edge snap toggle, grid/guides, lock/hide/isolate, duplicate, delete, and undo/redo.
+- Pin list can jump camera to a pin, select it, hide it, lock it, or delete an extra pin.
+- Clear distinction between quad pins, circle pins, and point/anchor pins.
+- Provide a one-handed mode with bottom-positioned tools and a compact inspector.
+
+#### Visualizer workspace (highest priority)
+
+- Theme gallery with large live preview tiles, categories, search, favorites, and recently used.
+- Layer-based editor: screen visualizer, speaker response, LED indicators, reel animation, meters, particles, text/metadata, decals, and global post-processing.
+- A “Quick” view for common controls and an “Advanced” view for detailed control.
+- Separate control of global accent and per-layer colors.
+- Live preview updates while the user adjusts a control.
+- Save as preset, duplicate preset, rename preset, reset a layer, reset theme, and reset all.
+
+#### Audio workspace
+
+- Track card, clear playback status, transport buttons, waveform timeline, draggable trim-in/out handles, loop toggle, and current selection duration.
+- Use a compact bottom sheet or tabbed inspector for detailed analysis settings.
+- Keep audio state and rendering state synchronized through the actual audio engine.
+
+#### Export workspace
+
+- Presets first, advanced controls second.
+- Support source-defined export settings when the existing engine actually supports them. The README baseline lists 720p, 1080p, 1440p, 4K; 9:16, 16:9, 1:1, 4:5; Fit/Fill/Custom framing; 24/30/60/120 fps; AVC/HEVC; and bitrate presets/custom.
+- Real device codec preflight before promising any configuration.
+- Explain unsupported settings with a compatible alternative.
+- Display estimated size and render status only when calculations are based on actual configured values.
+- Allow cancellation and safe recovery from interrupted export.
+
+### 6. Manual mapping requirements for small screens
+
+Treat this as the most important interaction design problem.
+
+- The canvas must dominate the screen; tool controls must not permanently cover the image.
+- Use a bottom collapsible inspector with collapsed, half-height, and expanded states.
+- Provide large, forgiving handles with separate hit regions. The visible shape may be small, but its touch target must remain easy to grab.
+- Support two-finger pan/zoom without accidentally moving a pin. Use explicit modes and gestures.
+- Add a precision mode that locks the camera and moves the selected handle using a directional nudge pad and editable coordinate values.
+- Use normalized coordinates independent of image resolution. Preserve the source model's coordinate convention if the existing engine uses it; the README describes a 0–1000 normalized plane.
+- Display X/Y and radius/width/height values in a compact, readable format.
+- Add fit-to-image, reset zoom, center selection, zoom percentage, and optional pixel grid.
+- Include undo and redo at all times while mapping is active.
+- Confirm destructive removal of primary geometry, but allow safe deletion of removable extra pins.
+- Do not auto-create a right speaker when the source is mono or the device has only one speaker.
+
+### 7. Visualizer customization requirements
+
+Create a complete “Visual Lab” with the following control groups:
+
+- **Theme:** theme gallery, category, favorites, per-region assignment, theme blend/variant where technically supported.
+- **Color:** artwork extraction, harmony suggestions, eyedropper, hex/RGB/HSL entry, gradient stops, palette slots, global accent lock, per-layer colors, opacity.
+- **Spectrum:** bar count/density, frequency scale, frequency range, gain/sensitivity, attack, release/decay, smoothing, peak hold, peak fall, stereo mode, mirror mode.
+- **Bass / Speaker:** bass sensitivity, cone displacement, transient punch, ring size, ring lifetime, glow, independent left/right behavior.
+- **Motion:** animation speed, inertia, damping, particle amount, direction, phase, beat response, idle motion.
+- **Effects:** bloom, glow, blur, scanlines, phosphor persistence, CRT curvature, grain/noise, vignette, chromatic aberration, pixelation, reflection, depth, and post-processing intensity. Only expose effects supported by the actual renderer or implement them properly.
+- **Typography / Metadata:** title and artist visibility, font family, weight, scale, alignment, tracking, background plate, metadata position, time/progress display.
+- **Quality:** Eco/Balanced/Studio/Ultra-style presets mapped to real render parameters, plus a manual quality control. Avoid UI values that do not affect output.
+- **Presets:** save, rename, duplicate, favorite, import/export preset JSON, and reset.
+
+Provide simple explanations for DSP terms such as attack, release, peak hold, and frequency range. Advanced settings should be grouped and searchable, not all shown at once.
+
+### 8. Visual design language
+
+Create a premium dark creator-studio aesthetic, not a generic settings app.
+
+- Base: deep graphite/obsidian surfaces with clear elevation and restrained glass/blur usage.
+- Accent: electric cyan as a default identity accent, supported by user-selectable accent palettes; keep amber, violet, lime, and warm analog presets available.
+- Typography: modern sans for labels and a legible monospaced face for telemetry/numeric controls. Choose fonts available and legally redistributable; provide fallbacks.
+- Use strong contrast, restrained gradients, crisp lines, and deliberate empty space.
+- Avoid tiny text, dense tables, excessive cards, neon overload, and decorative clutter.
+- Use consistent spacing, radii, icon sizes, touch targets, and motion.
+- Make all essential controls work in both light accessibility contexts and dark primary theme; user may choose system/light/dark where feasible.
+- Respect Android system bars, edge-to-edge layout, display cutouts, and gesture insets.
+
+### 9. Architecture and engineering constraints
+
+- Use Kotlin and Jetpack Compose with Material 3.
+- Use a single-activity architecture appropriate to Google AI Studio’s Android build environment.
+- Keep UI state in ViewModels and immutable state models. Use unidirectional state flow.
+- Separate composables from project/domain state, persistence, mapping algorithms, audio engine, renderer, AI providers, and export.
+- Keep rendering and audio processing off the UI thread.
+- Never perform image decoding, FFT, AI network operations, or export work on the main thread.
+- Use the existing GL renderer through a carefully designed AndroidView/Surface integration if source is available. Do not rewrite a working renderer just to fit a new Compose screen.
+- Keep GLSL code and rendering contracts intact. UI redesign should not change shader math without a specific reason and regression tests.
+- AI Studio’s native Android workflow does not support C/C++ NDK code. If the real project depends on NDK/C++, do not claim AI Studio can directly build that part; generate the UI integration layer and complete the engine merge in Android Studio.
+- Do not add a second fake renderer or pretend a static Canvas visualization is equivalent to the existing OpenGL output.
+- Use repository interfaces for Project, Calibration, VisualizerPreset, AudioTrack, and ExportJob persistence/state.
+- Maintain versioned project serialization and add migration tests.
+- API keys must never be hard-coded, committed, stored in plain preferences, or logged. Preserve an encrypted Keystore-backed BYOK flow when present. For Gemini calls, use the supported secure Firebase AI Logic/App Check path when configured.
+- Any cloud Auto-Map upload requires explicit per-action consent. Provide offline/local mapping as a clear alternative.
+- Keep local-first functionality; cloud account and sync are optional, not required to create or export a project.
+
+### 10. Data and reliability
+
+- Store project geometry in a normalized coordinate space with explicit image dimensions/orientation metadata.
+- Persist theme, layer settings, color tokens, typography, audio trim, and export presets per project.
+- Autosave safely with dirty-state feedback and recoverable writes.
+- Use schema versions and migration from the old project schema where possible.
+- Do not lose calibration or custom presets when changing a theme.
+- Keep undo/redo history bounded and deterministic.
+- Protect against corrupted or missing source media by showing a recoverable missing-media state.
+
+### 11. Accessibility and usability
+
+- Minimum 48 dp touch targets for primary interactive elements.
+- Content descriptions and semantics for all icon-only controls.
+- Do not rely on color alone to communicate selection, errors, or status.
+- Support large font scaling without clipped core actions.
+- Provide reduced-motion behavior.
+- Keep labels, controls, and touch targets legible on a 320 dp-wide viewport.
+
+### 12. Build and delivery expectations
+
+Work incrementally. First produce a working app shell and navigation, then mapping, then Visual Lab, then audio/export integration, then polish and tests. After each phase:
+
+1. Build the project.
+2. Fix compile errors before proceeding.
+3. Run relevant tests.
+4. Check the emulator at compact and standard phone sizes.
+5. Report what is truly functional, what is stubbed, and what requires the original project source.
+
+Do not stop at a pretty static mockup. Every visible button must perform its documented action or be visibly marked as unavailable/coming later. Avoid speculative dependencies. Do not silently remove features from the source baseline.
+
+The final result must feel like a coherent, professional **BoxVision** creator studio designed for one-handed mobile use, precision mapping, expressive visualizer design, and reliable export.

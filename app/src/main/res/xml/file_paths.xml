@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="exports_cache" path="exports/" />
+    <files-path name="projects_files" path="projects/" />
+    <files-path name="diagnostics_files" path="diagnostics/" />
+    <files-path name="presets_files" path="presets/" />
+</paths>

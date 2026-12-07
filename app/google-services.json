@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1011076002782",
+    "project_id": "gen-lang-client-0167125830",
+    "storage_bucket": "gen-lang-client-0167125830.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1011076002782:android:e006fb969325f50ece634f",
+        "android_client_info": {
+          "package_name": "com.tushick.boxvision"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD4J-_MTP8FMm_a6wmeukADY-muMWmw_lM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

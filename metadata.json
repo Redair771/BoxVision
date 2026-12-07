@@ -1,0 +1,6 @@
+{
+  "name": "BoxVision",
+  "description": "Mobile visual music-video creator studio for boomboxes, cassette decks, Hi-Fi systems, and speakers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
